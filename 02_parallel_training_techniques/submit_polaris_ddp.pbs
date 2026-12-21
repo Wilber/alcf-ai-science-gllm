@@ -1,0 +1,23 @@
+#!/bin/bash -l
+#PBS -A <YOUR_ALCF_PROJECT>
+#PBS -q debug-scaling
+#PBS -l select=2:system=polaris
+#PBS -l place=scatter
+#PBS -l walltime=00:20:00
+#PBS -l filesystems=home:eagle
+#PBS -N gllm_ddp_scaling
+#PBS -j oe
+
+cd ${PBS_O_WORKDIR}
+source ../env_polaris.sh
+
+NNODES=$(wc -l < $PBS_NODEFILE)
+NRANKS_PER_NODE=4
+NTOTRANKS=$(( NNODES * NRANKS_PER_NODE ))
+
+export MASTER_ADDR=$(head -n 1 $PBS_NODEFILE)
+export MASTER_PORT=29500
+export NCCL_NET_GDR_LEVEL=PHB
+
+mpiexec -n ${NTOTRANKS} --ppn ${NRANKS_PER_NODE} --depth=8 --cpu-bind depth \
+    python train_ddp.py --batch_size 32 --epochs 2
