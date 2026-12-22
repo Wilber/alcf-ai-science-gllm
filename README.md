@@ -1,40 +1,42 @@
 # AI for Science on ALCF Polaris: Genome Language Models & Parallel Training
 
-This repository provides hands-on teaching materials for the **ALCF AI for Science Training Series** on **Polaris**. Designed for graduate researchers across scientific disciplines, these three modules use human regulatory genomics (CTCF transcription-factor binding) as a concrete case study to move from raw sequence tokenization to multi-node Distributed Data Parallel (DDP) training.
+This repository contains hands-on training materials for the **ALCF AI for Science Training Series** on **Polaris**. Built for graduate students across scientific domains, these three modules use regulatory genomics (CTCF binding) as a case study to progress from sequence tokenization to multi-node Distributed Data Parallel (DDP) training.
 
-*(Adapted and refactored for ALCF Polaris from [joserico00/Intro-to-HPC-Bootcamp-Teaching-Students-to-Leverage-LLMs-for-Regulatory-Genomics-on-HPC](https://github.com).)*
+## Repository Contents
 
-## Repository Structure & Curriculum
+* **`01a_tokenization_embeddings_transformer/`**: Foundations of LLMs for science—tokenization trade-offs, embeddings, glass-box inspection of `DNABERT-6`, self-attention heatmaps, and an optional appendix on BPE and protein tokenizers.
+* **`01b_pretrained_gllms_finetuning/`**: Pretrained foundation models—MLM vs. causal pretraining, before/after fine-tuning benchmarks with `AdamW` and `bfloat16`, cross-cell generalization (`K562` to `Astrocytes`), and an optional appendix on synthetic DNA design.
+* **`02_parallel_training_techniques/`**: Multi-node scaling on Polaris (2 nodes = 8 GPUs)—Data Parallelism (`DDP`) vs. Model Parallelism, batch/LR scaling math, PBS Pro (`qsub`) and `mpiexec` scripts, plus an optional appendix on Gradient Accumulation and `FSDP`.
+* **`scripts/`**: Login-node helper scripts (`stage_polaris_assets.sh` and `prepare_datasets.py`) to pre-stage ENCODE datasets and `DNABERT-6` weights on `/eagle`.
 
-| Folder | Module / Purpose | Core Topics & Hands-On Activities | Optional Appendix |
-| :--- | :--- | :--- | :--- |
-| **`01a_tokenization_embeddings_transformer/`** | **Intro to LLMs I: Foundations** | Scientific tokenization ($O(L^2)$ attention cost vs. vocabulary size), learned & positional embeddings, glass-box inspection of `DNABERT-6`, self-attention visualization | **Other Scientific Tokenizers:** Runnable Byte-Pair Encoding (`DNABERT-2` style) & protein amino-acid (`ESM-2` style) tokenizers |
-| **`01b_pretrained_gllms_finetuning/`** | **Intro to LLMs II: Pretrained Models** | Masked Language Modeling vs. Causal LLMs, before-vs-after fine-tuning baseline, `AdamW` & `bfloat16` on Polaris A100s, cross-cell generalization (`K562` $\rightarrow$ `Astrocytes`) | **Generative Genomics:** *In silico* directed evolution to design synthetic CTCF-binding DNA sequences |
-| **`02_parallel_training_techniques/`** | **Parallel Training Techniques** | Multi-node training mechanics (2 Polaris nodes = 8 GPUs), Data Parallelism (`DDP`) vs. Model Parallelism, global batch & LR scaling, PBS Pro (`qsub`) & `mpiexec` | **Alternative Scaling Strategies:** Gradient Accumulation and PyTorch `FSDP` code patterns for large gLLMs |
-| **`scripts/`** | **Instructor Staging Tools** | Login-node scripts (`stage_polaris_assets.sh`, `prepare_datasets.py`) to pre-stage ENCODE datasets and `DNABERT-6` weights onto `/eagle` | — |
+## Quick Start on ALCF Polaris
 
-## Quick Start for Workshop Attendees (ALCF Polaris)
+1. **Clone into your `/eagle` project workspace:**
+```bash
+cd /eagle/projects/<PROJECT_DIR>/$USER
+git clone https://github.comWilber/alcf-ai-science-gllm.git
+cd alcf-ai-science-gllm
+```
 
-1. **Clone the repository into your `/eagle` project workspace** (recommended over `/home` for fast I/O):
-   ```bash
-   cd /eagle/projects/<PROJECT_DIR>/\$USER
-   git clone https://github.com
-   cd alcf-ai-science-gllm
-   ```
-
-2. **Load the ALCF Conda environment and register the workshop Jupyter kernel:**
-   ```bash
-   source env_polaris.sh
-   ```
+2. **Load the ALCF Conda environment and register the workshop kernel:**
+```bash
+source env_polaris.sh
+```
 
 3. **Launch JupyterLab on Polaris:**
-   * Open [ALCF JupyterHub](https://anl.gov), start a session on a Polaris compute node, and select the **`Polaris Python (gLLM Workshop)`** kernel inside Modules `01A` and `01B`.
-   * For **Module `02`**, edit `#PBS -A <YOUR_ALCF_PROJECT>` in `02_parallel_training_techniques/submit_polaris_ddp.pbs` and submit your 2-node scaling job via `qsub`.
+   * Open [ALCF JupyterHub](https://jupyter.alcf.anl.gov), start a session on a Polaris compute node, and select **Polaris Python (gLLM Workshop)** for Modules `01A` and `01B`.
+   * For **Module `02`**, set `#PBS -A <YOUR_ALCF_PROJECT>` in `02_parallel_training_techniques/submit_polaris_ddp.pbs` and submit via `qsub`.
 
 ## Instructor Pre-Workshop Setup
 
-Before the session, run the staging script from a **Polaris login node** so compute nodes can load all datasets and `DNABERT-6` checkpoints offline from `/eagle`:
+Run the staging script from a **Polaris login node** before the session so compute nodes can load all datasets and model weights offline from `/eagle`:
 ```bash
 bash scripts/stage_polaris_assets.sh /eagle/projects/<PROJECT_DIR>/gllm_workshop
 ```
-See [`scripts/README.md`](scripts/README.md) for details.
+
+## Scientific Inspiration and Attribution
+
+This curriculum is inspired by the genomic language modeling survey by Shu et al., published in [*Briefings in Bioinformatics* (Vol. 27, Issue 1, 2026, bbaf724)](https://academic.oup.com/bib/article/27/1/bbaf724/8426124), which outlines tokenization strategies, pretraining and fine-tuning workflows, evaluation metrics, and computational scaling for genome language models.
+
+* **Datasets:** Human CTCF ChIP-seq peak datasets (`ENCSR000AKO` and `ENCSR000AOO`) from the ENCODE Consortium and the `hg38` reference assembly from UCSC.
+* **Foundation Model:** `DNABERT-6` (`zhihan1996/DNA_bert_6`).
