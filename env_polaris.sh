@@ -6,8 +6,8 @@ module load conda
 conda activate base
 
 # Enable ALCF outbound proxy if needed
-export http_proxy="http://anl.gov"
-export https_proxy="http://anl.gov"
+export http_proxy="http://proxy.alcf.anl.gov:3128"
+export https_proxy="http://proxy.alcf.anl.gov:3128"
 
 # Pre-staged ALCF Workshop Data & Model Paths on /eagle
 export ALCF_WORKSHOP_DIR="${ALCF_WORKSHOP_DIR:-/eagle/projects/lighthouse-internal/gllm_workshop}"

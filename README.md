@@ -14,7 +14,7 @@ This repository contains hands-on training materials for the **ALCF AI for Scien
 1. **Clone into your `/eagle` project workspace:**
 ```bash
 cd /eagle/projects/<PROJECT_DIR>/$USER
-git clone https://github.comWilber/alcf-ai-science-gllm.git
+git clone https://github.com/Wilber/alcf-ai-science-gllm.git
 cd alcf-ai-science-gllm
 ```
 
