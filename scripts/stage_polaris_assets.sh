@@ -14,20 +14,17 @@ mkdir -p "${RAW}" "${WORKSHOP_DIR}/ctcf_k562_example" "${WORKSHOP_DIR}/test_data
 
 module use /soft/modulefiles
 module load conda
-conda activate base
-
-pip install --user -q pyfaidx huggingface_hub pandas
-if ! command -v bedtools &> /dev/null; then
-    conda install -y -c bioconda bedtools
-fi
+conda activate "${GLLM_PREP_ENV:-base}"
 
 echo "=== 1/4: Downloading ENCODE BED peaks and hg38 genome ==="
 cd "${RAW}"
-ENCODE_BASE="https://encodeproject.org"
-wget -nc "${ENCODE_BASE}/ENCFF519CXF/@@download/ENCFF519CXF.bed.gz"
-wget -nc "${ENCODE_BASE}/ENCFF450EVR/@@download/ENCFF450EVR.bed.gz"
-wget -nc "${ENCODE_BASE}/ENCFF356LFX/@@download/ENCFF356LFX.bed.gz"
-wget -nc "https://ucsc.edu"
+ENCODE_HOST="https://encodeproject.org"
+UCSC_HOST="https://ucsc.edu"
+
+wget -nc "${ENCODE_HOST}/files/ENCFF519CXF/@@download/ENCFF519CXF.bed.gz"
+wget -nc "${ENCODE_HOST}/files/ENCFF450EVR/@@download/ENCFF450EVR.bed.gz"
+wget -nc "${ENCODE_HOST}/files/ENCFF356LFX/@@download/ENCFF356LFX.bed.gz"
+wget -nc "${UCSC_HOST}/goldenPath/hg38/bigZips/hg38.fa.gz"
 
 gunzip -kf hg38.fa.gz
 python3 -c "import pyfaidx; pyfaidx.Fasta('hg38.fa')"
@@ -63,7 +60,7 @@ echo "=== 4/4: Pre-staging DNABERT-6 checkpoint and setting permissions ==="
 python3 -c '
 import sys
 from huggingface_hub import snapshot_download
-snapshot_download(repo_id="zhihan1996/DNA_bert_6", local_dir=sys.argv[1], local_dir_use_symlinks=False)
+snapshot_download(repo_id="zhihan1996/DNA_bert_6", local_dir=sys.argv[1])
 ' "${WORKSHOP_DIR}/models/DNA_bert_6"
 
 chmod -R a+rX "${WORKSHOP_DIR}"
